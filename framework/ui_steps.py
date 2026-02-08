@@ -30,7 +30,9 @@ def click_on_element(element_name, element_type):
         raise AttributeError(f"Element '{attribute_name}' not found on {type(page_object).__name__}")
 
     # Perform the click action
-    with allure.step(f"I click on {element_name} {element_type}"):
+    step_text = f"I click on {element_name} {element_type}"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
         element.click()
         _capture_screenshot(f"Clicked {element_name} {element_type}")
 
@@ -44,7 +46,9 @@ def landed_on_page(page_name, browser_context):
     context["current_page"] = page_object
 
     # Wait for the page to load
-    with allure.step(f"I am on {page_name} page"):
+    step_text = f"I am on {page_name} page"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
         page_object.wait_for_page_to_load()
         _capture_screenshot(f"Landed on {page_name} page")
 
@@ -63,7 +67,9 @@ def element_is_visible(element_name, element_type):
         raise AttributeError(f"Element '{attribute_name}' not found on {type(page_object).__name__}")
 
     # Check visibility
-    with allure.step(f"{element_name} {element_type} is visible"):
+    step_text = f"{element_name} {element_type} is visible"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
         if not element.is_visible():
             raise AssertionError(f"Element '{attribute_name}' is not visible on {type(page_object).__name__}")
         _capture_screenshot(f"{element_name} {element_type} is visible")
@@ -76,7 +82,9 @@ def open_page(page_name, browser_context):
 
     context["current_page"] = page_object  # <-- store PO globally
 
-    with allure.step(f"I open {page_name} page"):
+    step_text = f"I open {page_name} page"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
         page.goto(page_object.url)
         page_object.wait_for_page_to_load()
         _capture_screenshot(f"Opened {page_name} page")

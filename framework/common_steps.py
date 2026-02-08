@@ -28,9 +28,12 @@ def _capture_screenshot(step_name):
 def print_variable(var_type, key, context):
     full_key = f"{var_type}{key}"
     value = resolve_dynamic_variable(full_key, context)
-    with allure.step(f"I print {full_key} variable content"):
-        print(f"{full_key} = {value}")
+    step_text = f"I print {full_key} variable content"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
+        print(f"{full_key} = {value}", flush=True)
         _capture_screenshot(f"Printed {full_key}")
+
 def interpolate_vars_in_string(text: str, context: dict) -> str:
     """Replace all $Var.xxx patterns in a string using context."""
     def replacer(match):
@@ -47,8 +50,10 @@ def interpolate_vars_in_string(text: str, context: dict) -> str:
 def save_var_value(value, var_key, context):
     value = interpolate_vars_in_string(value, context)
     context[var_key] = value
-    with allure.step(f"I save {value} as {var_key} variable"):
-        print(f'Saved {var_key} = {value}')
+    step_text = f"I save {value} as {var_key} variable"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
+        print(f'Saved {var_key} = {value}', flush=True)
 
 
 @when(parsers.re(r'I execute (?P<action_name>.+)$'))
@@ -58,7 +63,9 @@ def execute_action_by_name(action_name):
     method = find_action_method(page_object, action_name)
     if not method:
         raise Exception(f"No method found with @Action('{action_name}') on {type(page_object).__name__}")
-    with allure.step(f"I execute {action_name}"):
+    step_text = f"I execute {action_name}"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
         result = method()
         _capture_screenshot(f"Executed {action_name}")
         return result
@@ -83,9 +90,10 @@ def execute_action_by_name_with_datatable(action_name, datatable):
         for key, value in data.items()
     }
 
-    with allure.step(f"I execute {action_name} with data"):
+    step_text = f"I execute {action_name} with data"
+    print(f"  {step_text}", flush=True)
+    with allure.step(step_text):
         result = method(resolved_data)
         _capture_screenshot(f"Executed {action_name} with data")
         return result
-
 

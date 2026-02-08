@@ -47,7 +47,7 @@ class InboxPage(BasePage):
     def input_field(self) -> Locator:
         pass
 
-    @FindBy(xpath='//body[@id="tinymce"]')
+    @FindBy(xpath='//body[@id="tinymce"]/p')
     def input_body(self) -> Locator:
         pass
 
@@ -78,6 +78,7 @@ class InboxPage(BasePage):
         subject_text = read_attachment(data.get("Subject", ""))
         self.input_field.fill(subject_text)
         self.input_attachment.set_input_files(read_file_path(data["Attachment"]))
+        #self.input_body.fill("this is just a test email, please ignore")
         time.sleep(5) #for visual check
 
 

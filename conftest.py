@@ -1,5 +1,7 @@
 import pytest
 from playwright.sync_api import sync_playwright
+import allure
+from pytest_bdd import given, when, then
 
 from features.support.context import context
 
@@ -7,6 +9,24 @@ pytest_plugins = [
     "framework.common_steps",
     "framework.ui_steps",
 ]
+
+# Hook to add each step to Allure report
+@pytest.fixture(autouse=True)
+def step_logging():
+    """Fixture to ensure steps are logged"""
+    pass
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item, nextitem):
+    """Add test name to Allure"""
+    # Extract scenario name from feature file for better naming
+    if "user_logs_into_centrum" in item.name:
+        # Use the feature file scenario name
+        allure.dynamic.title(
+            "01. User logs into Centrum web application, creates an email, selects recipient from contact list, adds attachment, sends an email and logs out"
+        )
+
+    outcome = yield
 
 # Playwright browser fixture
 @pytest.fixture

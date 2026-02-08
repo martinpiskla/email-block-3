@@ -1,1 +1,1 @@
-test email body
+Ahoj, toto je testovaci email. Chcem len vediet, ci to bude fungovat. Cau!

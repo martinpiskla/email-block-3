@@ -85,6 +85,25 @@ class InboxPage(BasePage):
     def validate_email_was_sent(self):
         self.sent_folder_element.click()
         sent_email_subject = self.page.locator(f'//div[contains(text(),"{read_attachment("testEmailSubject.txt")}")]')
-        sent_email_subject.wait_for(timeout=10000)
+        try:
+            # increase timeout to 30s to account for slower environments
+            sent_email_subject.wait_for(timeout=30000)
+        except Exception as e:
+            # capture a screenshot for debugging
+            screenshot_path = "screenshots/failed_sent_email.png"
+            try:
+                self.page.screenshot(path=screenshot_path)
+                print(f"Saved failure screenshot: {screenshot_path}")
+            except Exception:
+                print("Failed to save screenshot")
+            # also dump a short page content snapshot to help debugging
+            try:
+                content_path = "screenshots/failed_page_content.html"
+                with open(content_path, "w", encoding="utf-8") as f:
+                    f.write(self.page.content())
+                print(f"Saved page content snapshot: {content_path}")
+            except Exception:
+                print("Failed to save page content")
+            raise AssertionError(f"Email with expected subject was not found (timeout). Screenshot: {screenshot_path}") from e
         time.sleep(5) #for visual check
         assert sent_email_subject.is_visible(), "Email was not sent successfully"

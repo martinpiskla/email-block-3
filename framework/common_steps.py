@@ -1,9 +1,25 @@
 # framework/common_steps.py
 from pytest_bdd import given, when, then, parsers
 import re
+import allure
 from features.support.context import context
 from framework.variable_resolver import resolve_dynamic_variable
 from framework.utils.annotations import find_action_method
+
+
+def _capture_screenshot(step_name):
+    """Helper function to capture and attach screenshot to Allure"""
+    page_object = context.get("current_page")
+    if page_object and hasattr(page_object, 'page'):
+        try:
+            screenshot_bytes = page_object.page.screenshot()
+            allure.attach(
+                screenshot_bytes,
+                name=f"Screenshot: {step_name}",
+                attachment_type=allure.attachment_type.PNG
+            )
+        except Exception as e:
+            print(f"Failed to capture screenshot: {e}")
 
 
 @given(parsers.re(r"I print (?P<var_type>\$Env|\$Config|\$Var)(?P<key>\.\w+) variable content"))
@@ -12,8 +28,9 @@ from framework.utils.annotations import find_action_method
 def print_variable(var_type, key, context):
     full_key = f"{var_type}{key}"
     value = resolve_dynamic_variable(full_key, context)
-    print(f"{full_key} = {value}")
-
+    with allure.step(f"I print {full_key} variable content"):
+        print(f"{full_key} = {value}")
+        _capture_screenshot(f"Printed {full_key}")
 def interpolate_vars_in_string(text: str, context: dict) -> str:
     """Replace all $Var.xxx patterns in a string using context."""
     def replacer(match):
@@ -30,7 +47,8 @@ def interpolate_vars_in_string(text: str, context: dict) -> str:
 def save_var_value(value, var_key, context):
     value = interpolate_vars_in_string(value, context)
     context[var_key] = value
-    print(f'Saved {var_key} = {value}')
+    with allure.step(f"I save {value} as {var_key} variable"):
+        print(f'Saved {var_key} = {value}')
 
 
 @when(parsers.re(r'I execute (?P<action_name>.+)$'))
@@ -40,7 +58,10 @@ def execute_action_by_name(action_name):
     method = find_action_method(page_object, action_name)
     if not method:
         raise Exception(f"No method found with @Action('{action_name}') on {type(page_object).__name__}")
-    return method()
+    with allure.step(f"I execute {action_name}"):
+        result = method()
+        _capture_screenshot(f"Executed {action_name}")
+        return result
 
 
 @when(parsers.re(r'I execute (?P<action_name>.+?) with:$'))
@@ -62,6 +83,9 @@ def execute_action_by_name_with_datatable(action_name, datatable):
         for key, value in data.items()
     }
 
-    return method(resolved_data)
+    with allure.step(f"I execute {action_name} with data"):
+        result = method(resolved_data)
+        _capture_screenshot(f"Executed {action_name} with data")
+        return result
 
 

@@ -1,6 +1,21 @@
 from pytest_bdd import given, when, then, parsers
+import allure
 from features.support.context import context
 from framework.pages.page_factory import PageFactory
+
+def _capture_screenshot(step_name):
+    """Helper function to capture and attach screenshot to Allure"""
+    page = context.get("current_page")
+    if page and hasattr(page, 'page'):
+        try:
+            screenshot_bytes = page.page.screenshot()
+            allure.attach(
+                screenshot_bytes,
+                name=f"Screenshot: {step_name}",
+                attachment_type=allure.attachment_type.PNG
+            )
+        except Exception as e:
+            print(f"Failed to capture screenshot: {e}")
 
 @when(parsers.re(r'I click on (?P<element_name>.*) (?P<element_type>button|element|link|field)'))
 def click_on_element(element_name, element_type):
@@ -15,7 +30,9 @@ def click_on_element(element_name, element_type):
         raise AttributeError(f"Element '{attribute_name}' not found on {type(page_object).__name__}")
 
     # Perform the click action
-    element.click()
+    with allure.step(f"I click on {element_name} {element_type}"):
+        element.click()
+        _capture_screenshot(f"Clicked {element_name} {element_type}")
 
 @then(parsers.re(r'I am on (?P<page_name>.+) page'))
 def landed_on_page(page_name, browser_context):
@@ -27,7 +44,9 @@ def landed_on_page(page_name, browser_context):
     context["current_page"] = page_object
 
     # Wait for the page to load
-    page_object.wait_for_page_to_load()
+    with allure.step(f"I am on {page_name} page"):
+        page_object.wait_for_page_to_load()
+        _capture_screenshot(f"Landed on {page_name} page")
 
 @then(parsers.re(r'(?P<element_name>.*) (?P<element_type>button|element|link|field) is visible'))
 def element_is_visible(element_name, element_type):
@@ -44,8 +63,10 @@ def element_is_visible(element_name, element_type):
         raise AttributeError(f"Element '{attribute_name}' not found on {type(page_object).__name__}")
 
     # Check visibility
-    if not element.is_visible():
-        raise AssertionError(f"Element '{attribute_name}' is not visible on {type(page_object).__name__}")
+    with allure.step(f"{element_name} {element_type} is visible"):
+        if not element.is_visible():
+            raise AssertionError(f"Element '{attribute_name}' is not visible on {type(page_object).__name__}")
+        _capture_screenshot(f"{element_name} {element_type} is visible")
 
 
 @given(parsers.re(r'I open (?P<page_name>.+) page'))
@@ -55,5 +76,7 @@ def open_page(page_name, browser_context):
 
     context["current_page"] = page_object  # <-- store PO globally
 
-    page.goto(page_object.url)
-    page_object.wait_for_page_to_load()
+    with allure.step(f"I open {page_name} page"):
+        page.goto(page_object.url)
+        page_object.wait_for_page_to_load()
+        _capture_screenshot(f"Opened {page_name} page")

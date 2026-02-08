@@ -1,0 +1,63 @@
+stages:
+  - test
+  - report
+
+variables:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 0
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+    - venv/
+
+before_script:
+  - python --version
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+  - playwright install chromium
+
+test:bdd:
+  stage: test
+  image: python:3.13
+  script:
+    - pytest -v --gherkin-terminal-reporter --alluredir=reports/allure-results
+  artifacts:
+    when: always
+    paths:
+      - reports/allure-results/
+      - screenshots/
+    reports:
+      junit: reports/allure-results/junit.xml
+  allow_failure: false
+
+allure_report:
+  stage: report
+  image: frankescobar/allure-docker-service:latest
+  script:
+    - allure generate reports/allure-results -o allure-report
+  artifacts:
+    when: always
+    paths:
+      - allure-report/
+  only:
+    - main
+    - master
+    - email-block-three
+
+pages:
+  stage: report
+  image: alpine:latest
+  dependencies:
+    - allure_report
+  script:
+    - mkdir -p public
+    - cp -r allure-report/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+    - master
+    - email-block-three
+

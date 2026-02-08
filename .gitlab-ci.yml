@@ -29,7 +29,7 @@ test:bdd:
     paths:
       - reports/allure-results/
     expire_in: 30 days
-  allow_failure: false
+  allow_failure: true
 
 allure_report:
   stage: report

@@ -42,8 +42,8 @@ allure_report:
     paths:
       - allure-report/
     expire_in: 30 days
-  only:
-    - email-block-three
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "email-block-three"'
 
 pages:
   stage: report
@@ -52,12 +52,10 @@ pages:
     - allure_report
   script:
     - mkdir -p public
-    - ls -la
-    - cp -r allure-report/* public/ || echo "Warning: allure-report directory might be empty"
-    - ls -la public/
+    - cp -r allure-report/* public/
   artifacts:
     paths:
       - public
-  only:
-    - email-block-three
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "email-block-three"'
 

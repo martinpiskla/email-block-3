@@ -23,7 +23,7 @@ test:bdd:
   stage: test
   image: python:3.13
   script:
-    - pytest -v --gherkin-terminal-reporter --alluredir=reports/allure-results --tb=short
+    - pytest -v --alluredir=reports/allure-results --tb=short
   artifacts:
     when: always
     paths:

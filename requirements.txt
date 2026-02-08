@@ -4,6 +4,5 @@ playwright~=1.51.0
 allure-pytest
 pytest-playwright
 pyyaml
-pytest-gherkin-terminal-reporter
 python-dotenv~=1.1.0
 allure-python-commons~=2.14.1

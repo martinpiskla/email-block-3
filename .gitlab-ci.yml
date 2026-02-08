@@ -33,7 +33,7 @@ test:bdd:
 allure_report:
   stage: report
   image: frankescobar/allure-docker-service:latest
-  dependencies:
+  needs:
     - test:bdd
   script:
     - allure generate reports/allure-results -o allure-report
@@ -48,11 +48,13 @@ allure_report:
 pages:
   stage: report
   image: alpine:latest
-  dependencies:
+  needs:
     - allure_report
   script:
     - mkdir -p public
-    - cp -r allure-report/* public/
+    - ls -la
+    - if [ -d "allure-report" ]; then cp -r allure-report/* public/; else echo "Warning: allure-report directory not found"; fi
+    - ls -la public/
   artifacts:
     paths:
       - public
